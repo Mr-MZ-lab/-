@@ -1,0 +1,5 @@
+{
+  "name": "CryptoQuant Agent Dashboard",
+  "description": "A professional AI-driven crypto analysis dashboard simulating Looker Studio, featuring technical analysis, backtesting simulation, and sentiment tracking.",
+  "requestFramePermissions": []
+}
