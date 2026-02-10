@@ -6,13 +6,17 @@ interface ControlPanelProps {
   timeframe: Timeframe;
   loading: boolean;
   onAnalyze: (symbol: string, timeframe: Timeframe) => void;
+  isAutoUpdating: boolean;
+  onAutoUpdateToggle: (enabled: boolean) => void;
 }
 
 export const ControlPanel: React.FC<ControlPanelProps> = ({ 
   symbol, 
   timeframe, 
   loading, 
-  onAnalyze 
+  onAnalyze,
+  isAutoUpdating,
+  onAutoUpdateToggle
 }) => {
   const [localSymbol, setLocalSymbol] = useState(symbol);
   const [localTimeframe, setLocalTimeframe] = useState(timeframe);
@@ -23,11 +27,11 @@ export const ControlPanel: React.FC<ControlPanelProps> = ({
   };
 
   return (
-    <div className="bg-gray-900 border-b border-gray-800 p-4 mb-6 sticky top-16 z-40 backdrop-blur-md bg-opacity-90">
-      <form onSubmit={handleSubmit} className="container mx-auto flex flex-col md:flex-row items-center gap-4">
+    <div className="bg-gray-900 border border-gray-800 p-2 md:p-3 rounded-xl shadow-lg w-full">
+      <form onSubmit={handleSubmit} className="flex flex-col md:flex-row items-center gap-3">
         
         {/* Symbol Input */}
-        <div className="relative w-full md:w-64 group">
+        <div className="relative w-full md:w-48 group">
           <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
             <span className="text-gray-500 font-bold group-focus-within:text-primary-500 transition-colors">$</span>
           </div>
@@ -35,14 +39,14 @@ export const ControlPanel: React.FC<ControlPanelProps> = ({
             type="text"
             value={localSymbol}
             onChange={(e) => setLocalSymbol(e.target.value.toUpperCase())}
-            className="block w-full pl-8 pr-3 py-2.5 bg-gray-950 border border-gray-700 rounded-lg text-white placeholder-gray-600 focus:outline-none focus:border-primary-500 focus:ring-1 focus:ring-primary-500 sm:text-sm font-mono uppercase tracking-wider transition-all"
+            className="block w-full pl-8 pr-3 py-2 bg-gray-950 border border-gray-700 rounded-lg text-white placeholder-gray-600 focus:outline-none focus:border-primary-500 focus:ring-1 focus:ring-primary-500 text-sm font-mono uppercase tracking-wider transition-all"
             placeholder="جستجوی نماد (BTC)"
             dir="ltr"
           />
         </div>
 
         {/* Timeframe Selector */}
-        <div className="flex bg-gray-950 rounded-lg p-1 border border-gray-700 overflow-x-auto w-full md:w-auto">
+        <div className="flex bg-gray-950 rounded-lg p-1 border border-gray-700 overflow-x-auto custom-scrollbar">
           {[
             { label: '1m', value: Timeframe.M1 },
             { label: '5m', value: Timeframe.M5 },
@@ -68,11 +72,32 @@ export const ControlPanel: React.FC<ControlPanelProps> = ({
           ))}
         </div>
 
+        {/* Auto-update Toggle */}
+        <div className="flex items-center gap-2 pl-2">
+          <label htmlFor="auto-update-toggle" className="text-xs text-gray-400 cursor-pointer select-none">آپدیت خودکار</label>
+          <button
+            type="button"
+            role="switch"
+            aria-checked={isAutoUpdating}
+            onClick={() => onAutoUpdateToggle(!isAutoUpdating)}
+            className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors ${
+              isAutoUpdating ? 'bg-primary-600' : 'bg-gray-700'
+            }`}
+          >
+            <span
+              className={`inline-block h-3 w-3 transform rounded-full bg-white transition-transform ${
+                isAutoUpdating ? 'translate-x-5' : 'translate-x-1'
+              }`}
+            />
+          </button>
+        </div>
+
+
         {/* Action Button */}
         <button
           type="submit"
           disabled={loading}
-          className={`w-full md:w-auto md:mr-auto px-8 py-2.5 rounded-lg font-bold text-sm transition-all shadow-lg flex items-center justify-center gap-2 ${
+          className={`w-full md:w-auto md:mr-auto px-6 py-2 rounded-lg font-bold text-sm transition-all shadow-lg flex items-center justify-center gap-2 ${
             loading
               ? 'bg-gray-800 text-gray-500 cursor-not-allowed border border-gray-700'
               : 'bg-primary-600 hover:bg-primary-500 text-white hover:shadow-primary-500/25 active:scale-95'
@@ -84,7 +109,7 @@ export const ControlPanel: React.FC<ControlPanelProps> = ({
                 <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
                 <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
               </svg>
-              <span>تحلیل هوشمند...</span>
+              <span>تحلیل...</span>
             </>
           ) : (
             <>

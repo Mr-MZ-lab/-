@@ -1,42 +1,93 @@
 import React from 'react';
-import { StrategyResult } from '../types';
+import { BacktestResults } from '../types';
 
 interface BacktestTableProps {
-  results: StrategyResult[];
+  results: BacktestResults | null;
 }
 
+const Metric = ({ label, value, colorClass = 'text-gray-200' }: { label: string, value: string | number, colorClass?: string }) => (
+  <div className="flex justify-between items-baseline p-2 bg-gray-950/50 rounded">
+    <span className="text-xs text-gray-500">{label}</span>
+    <span className={`text-sm font-mono font-bold ${colorClass}`}>{value}</span>
+  </div>
+);
+
 export const BacktestTable: React.FC<BacktestTableProps> = ({ results }) => {
+  if (!results) {
+    return (
+        <div className="flex items-center justify-center h-full text-gray-600 bg-gray-950/50 rounded-lg p-4">
+            <p>یک استراتژی از جدول خلاصه انتخاب کنید.</p>
+        </div>
+    );
+  }
+
+  const { totalTrades, winRate, profitFactor, totalProfitPercent, maxDrawdown, trades } = results;
+
+  const winRateColor = winRate >= 50 ? 'text-green-400' : 'text-red-400';
+  const profitColor = totalProfitPercent >= 0 ? 'text-green-400' : 'text-red-400';
+  const profitFactorColor = profitFactor >= 1 ? 'text-green-400' : 'text-red-400';
+
   return (
-    <div className="bg-gray-900 border border-gray-800 rounded-lg overflow-hidden h-full flex flex-col">
-      <div className="p-4 border-b border-gray-800 bg-gray-850 flex-shrink-0">
-        <h3 className="text-sm font-bold text-gray-300 tracking-wider">نتایج بک‌تست استراتژی‌های مشهور (VectorBT Simulation)</h3>
-      </div>
-      <div className="overflow-auto custom-scrollbar flex-grow">
-        <table className="w-full text-right text-xs">
-          <thead className="bg-gray-950 text-gray-500 sticky top-0 z-10 shadow-sm">
-            <tr>
-              <th className="px-4 py-3 font-medium bg-gray-950">نام استراتژی</th>
-              <th className="px-4 py-3 font-medium text-left bg-gray-950" dir="ltr">Win Rate</th>
-              <th className="px-4 py-3 font-medium text-left bg-gray-950" dir="ltr">CAGR</th>
-              <th className="px-4 py-3 font-medium text-left bg-gray-950" dir="ltr">Max DD</th>
-              <th className="px-4 py-3 font-medium text-left bg-gray-950" dir="ltr">Sharpe</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-gray-800">
-            {results.map((res, idx) => (
-              <tr key={idx} className="hover:bg-gray-800/50 transition-colors">
-                <td className="px-4 py-3 text-white font-semibold">{res.name}</td>
-                <td className={`px-4 py-3 text-left font-mono ${res.winRate > 50 ? 'text-green-400' : 'text-red-400'}`} dir="ltr">
-                  {res.winRate}%
-                </td>
-                <td className={`px-4 py-3 text-left font-mono ${res.cagr > 0 ? 'text-gray-300' : 'text-red-400'}`} dir="ltr">{res.cagr}%</td>
-                <td className="px-4 py-3 text-left font-mono text-red-300" dir="ltr">{res.maxDrawdown}%</td>
-                <td className={`px-4 py-3 text-left font-mono ${res.sharpeRatio > 1.5 ? 'text-green-400' : 'text-blue-300'}`} dir="ltr">{res.sharpeRatio.toFixed(2)}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+    <div className="bg-gray-900 border border-gray-800 rounded-lg h-full flex flex-col p-3 gap-3">
+       <h4 className="text-xs font-bold text-gray-400 uppercase">جزئیات استراتژی: <span className="text-primary-400">{results.strategy}</span></h4>
+       <div className="grid grid-cols-2 md:grid-cols-4 gap-2 text-center">
+            <Metric label="Total Trades" value={totalTrades} />
+            <Metric label="Win Rate" value={`${winRate.toFixed(2)}%`} colorClass={winRateColor} />
+            <Metric label="Profit Factor" value={profitFactor.toFixed(2)} colorClass={profitFactorColor} />
+            <Metric label="Max Drawdown" value={`${maxDrawdown.toFixed(2)}%`} colorClass="text-red-400" />
+       </div>
+       <div className="grid grid-cols-1 gap-2">
+            <Metric label="Net Profit" value={`${totalProfitPercent.toFixed(2)}%`} colorClass={profitColor} />
+       </div>
+
+       {/* Trades Table Section */}
+       <div className="flex-grow flex flex-col min-h-0">
+          <h5 className="text-xs font-bold text-gray-400 uppercase mt-1 mb-2">لیست معاملات</h5>
+          <div className="flex-grow overflow-auto custom-scrollbar border border-gray-800 rounded-lg bg-gray-950/50">
+             {trades && trades.length > 0 ? (
+                <table className="w-full text-xs text-right">
+                   <thead className="text-gray-500 uppercase bg-gray-850 sticky top-0 z-10">
+                      <tr>
+                         <th className="px-2 py-2 font-medium">تاریخ ورود</th>
+                         <th className="px-2 py-2 font-medium">قیمت ورود</th>
+                         <th className="px-2 py-2 font-medium">تاریخ خروج</th>
+                         <th className="px-2 py-2 font-medium">قیمت خروج</th>
+                         <th className="px-2 py-2 font-medium text-center">جهت</th>
+                         <th className="px-2 py-2 font-medium text-center">سود $</th>
+                         <th className="px-2 py-2 font-medium text-center">سود %</th>
+                      </tr>
+                   </thead>
+                   <tbody className="divide-y divide-gray-800">
+                      {trades.map((trade, index) => (
+                         <tr key={index} className="hover:bg-gray-800/50">
+                            <td className="px-2 py-1.5 font-mono text-gray-400">{new Date(trade.entryDate).toLocaleDateString('fa-IR')}</td>
+                            <td className="px-2 py-1.5 font-mono text-gray-300">{trade.entryPrice.toFixed(2)}</td>
+                            <td className="px-2 py-1.5 font-mono text-gray-400">{new Date(trade.exitDate).toLocaleDateString('fa-IR')}</td>
+                            <td className="px-2 py-1.5 font-mono text-gray-300">{trade.exitPrice.toFixed(2)}</td>
+                            <td className="px-2 py-1.5 text-center">
+                               <span className={`px-2 py-0.5 rounded text-[10px] font-bold ${
+                                  trade.direction === 'LONG' ? 'bg-green-900/50 text-green-400' : 'bg-red-900/50 text-red-400'
+                               }`}>
+                                  {trade.direction}
+                               </span>
+                            </td>
+                            <td className={`px-2 py-1.5 font-mono font-bold text-center ${trade.profit >= 0 ? 'text-green-500' : 'text-red-500'}`}>
+                                {trade.profit.toFixed(2)}
+                            </td>
+                            <td className={`px-2 py-1.5 font-mono font-bold text-center ${trade.profitPercent >= 0 ? 'text-green-500' : 'text-red-500'}`}>
+                               {trade.profitPercent.toFixed(2)}%
+                            </td>
+                         </tr>
+                      ))}
+                   </tbody>
+                </table>
+             ) : (
+                <div className="flex items-center justify-center h-full text-gray-600">
+                   <p>هیچ معامله‌ای در این دوره ثبت نشده است.</p>
+                </div>
+             )}
+          </div>
+       </div>
     </div>
   );
 };

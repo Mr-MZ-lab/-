@@ -9,7 +9,7 @@ export const NewsFeed: React.FC<NewsFeedProps> = ({ news }) => {
   return (
     <div className="bg-gray-900 border border-gray-800 rounded-lg overflow-hidden h-full">
       <div className="p-4 border-b border-gray-800 bg-gray-850">
-        <h3 className="text-sm font-bold text-gray-300 tracking-wider">تحلیل اخبار و سنتیمنت بازار</h3>
+        <h3 className="text-sm font-bold text-gray-300 tracking-wider">تحلیل اخبار واقعی و سنتیمنت بازار</h3>
       </div>
       <div className="p-4 space-y-4">
         {news.map((item, idx) => (
@@ -24,9 +24,20 @@ export const NewsFeed: React.FC<NewsFeedProps> = ({ news }) => {
                 {item.sentiment === 'Positive' ? 'مثبت' : item.sentiment === 'Negative' ? 'منفی' : 'خنثی'}
               </span>
             </div>
-            <h4 className="text-sm text-gray-200 leading-snug hover:text-primary-400 cursor-pointer transition-colors text-right">
-              {item.title}
-            </h4>
+            {item.url ? (
+              <a 
+                href={item.url} 
+                target="_blank" 
+                rel="noopener noreferrer" 
+                className="text-sm text-gray-200 leading-snug hover:text-primary-400 cursor-pointer transition-colors text-right hover:underline"
+              >
+                {item.title}
+              </a>
+            ) : (
+              <h4 className="text-sm text-gray-200 leading-snug hover:text-primary-400 cursor-pointer transition-colors text-right">
+                {item.title}
+              </h4>
+            )}
             <div className="text-[10px] text-gray-600 font-mono text-left" dir="ltr">{item.date}</div>
           </div>
         ))}
